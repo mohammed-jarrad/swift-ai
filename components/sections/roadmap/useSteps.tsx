@@ -1,24 +1,22 @@
-import { useCurrentStep } from "@/hooks/use-swift-price";
 import { PriceStep } from "@/types";
 import { useCallback, useState } from "react";
 
-function useRoadmapSteps() {
-   const CURRENT_STEP = useCurrentStep();
-   const [hoveredStep, setHoveredStep] = useState<PriceStep>(CURRENT_STEP);
+function useRoadmapSteps(currentStep: PriceStep) {
+   const [hoveredStep, setHoveredStep] = useState<PriceStep>(currentStep);
 
    const handleStepHover = useCallback((step: PriceStep) => {
       setHoveredStep(step);
    }, []);
 
    const handleStepLeave = useCallback(() => {
-      setHoveredStep(CURRENT_STEP);
-   }, [CURRENT_STEP]);
+      setHoveredStep(currentStep);
+   }, [currentStep]);
 
    const isStepCurrent = useCallback(
       (step: PriceStep): boolean => {
-         return step.label === CURRENT_STEP.label;
+         return step.label === currentStep.label;
       },
-      [CURRENT_STEP]
+      [currentStep]
    );
 
    return {

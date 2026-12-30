@@ -1,10 +1,11 @@
 "use client";
 import Container from "@/components/ui/container";
 import SectionWrapper from "@/components/ui/section-wrapper";
+import { PriceStep } from "@/types";
 import { motion } from "motion/react";
 import StepsLadder from "./price-ladder";
 
-export const Roadmap = () => {
+export const Roadmap = ({ currentStep }: { currentStep: PriceStep }) => {
    return (
       <SectionWrapper
          sectionName="roadmap"
@@ -39,7 +40,7 @@ export const Roadmap = () => {
                </motion.p>
             </div>
 
-            <StepsLadder />
+            <StepsLadder currentStep={currentStep} />
          </Container>
       </SectionWrapper>
    );

@@ -1,12 +1,14 @@
 "use client";
 import { STEPS } from "@/constants/data";
+import { PriceStep } from "@/types";
 import { AnimatePresence, motion } from "motion/react";
 import { Step } from "./step";
 import { useRoadmapSteps } from "./useSteps";
 import { memo } from "react";
 
-function StepsLadder() {
-   const { hoveredStep, handleStepHover, handleStepLeave, isStepCurrent } = useRoadmapSteps();
+function StepsLadder({ currentStep }: { currentStep: PriceStep }) {
+   const { hoveredStep, handleStepHover, handleStepLeave, isStepCurrent } =
+      useRoadmapSteps(currentStep);
 
    return (
       <div className="w-full max-w-screen-lg flex flex-col justify-center gap-12">

@@ -5,7 +5,7 @@ import { motion } from "motion/react";
 import { HOW_TO_BUY_ITEMS } from "@/constants/data";
 import { BuyCoinsButton } from "@/components/buy-coins";
 
-export const Contact = () => {
+export const Contact = ({ price }: { price: number }) => {
    return (
       <SectionWrapper
          sectionName="contact"
@@ -28,7 +28,8 @@ export const Contact = () => {
                >
                   How to Buy?
                </motion.h1>
-               <BuyCoinsButton containerClassName="mt-0" />
+               <span className="rounded-xl px-3 py-1 bg-foreground/10 text-sm">Demo only</span>
+               <BuyCoinsButton price={price} containerClassName="mt-0" />
             </div>
             <div className="w-full rounded-[50px] bg-primary/10 py-8 px-12 grid grid-cols-[repeat(auto-fit,_minmax(240px,_1fr))] gap-10 gap-y-10 md:gap-x-20  backdrop-blur-2xl">
                {HOW_TO_BUY_ITEMS.map((item, index) => (

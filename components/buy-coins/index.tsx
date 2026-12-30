@@ -1,5 +1,4 @@
 "use client";
-import { CopyButton } from "@/components/ui/copy-button";
 import {
    Drawer,
    DrawerContent,
@@ -10,18 +9,19 @@ import {
 } from "@/components/ui/drawer";
 import { MovingButton } from "@/components/ui/moving-border-button";
 import { BuyProvider, useBuy } from "@/context/BuyProvider";
-import { useSwiftPrice } from "@/hooks/use-swift-price";
 import { cn, getNumberOfCoins } from "@/lib/utils";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { ArrowUpDown, CreditCard, ExternalLink, Loader, TriangleAlert } from "lucide-react";
 import Image from "next/image";
 import { useEffect } from "react";
-import { CoinStackIcon, MetamaskIcon, MetamaskOutlineIcon, SwiftAiIcon, USDTIcon } from "../icons";
+import { MetamaskIcon, MetamaskOutlineIcon, SwiftAiIcon, USDTIcon } from "../icons";
 import { Button } from "../ui/button";
 
-export const BuyCoinsButton = ({ containerClassName }: { containerClassName?: string }) => {
+type BuyCoinsButtonProps = { price: number; containerClassName?: string };
+
+export const BuyCoinsButton = ({ price, containerClassName }: BuyCoinsButtonProps) => {
    return (
-      <BuyProvider>
+      <BuyProvider price={price}>
          <Drawer
             direction="bottom"
             activeSnapPoint={0.5}
@@ -118,13 +118,10 @@ const BuyingSection = () => {
    const isConnecting = useBuy((s) => !!s?.loading?.connecting);
    const connectingError = useBuy((s) => s?.error?.connecting);
    const amount = useBuy((s) => s?.amount);
-   const buyingLoading = useBuy((s) => s?.loading?.buying);
    const buyingError = useBuy((s) => s?.error?.buying);
    const handleChangeAmount = useBuy((s) => s?.handleChangeAmount);
-   const step = useBuy((s) => s?.step);
-   const handleBuy = useBuy((s) => s?.handleBuy);
-
-   const PRICE = useSwiftPrice();
+   const usdtBalance = useBuy((s) => s?.usdtBalance);
+   const PRICE = useBuy((s) => s?.price ?? 0);
 
    if (isConnecting || connectingError) {
       return null;
@@ -141,11 +138,14 @@ const BuyingSection = () => {
                className="object-cover"
             />
          </div>
-         <form className="center-col" onSubmit={handleBuy}>
+         <form className="center-col" onSubmit={(e) => e.preventDefault()}>
             <div className="center-col gap-6">
                {/* Amount Input */}
                <div className="grid gap-4">
                   <p className="text-sm font-medium text-subtitle">Enter amount in USDT</p>
+                  {usdtBalance && (
+                     <p className="text-xs text-muted">Your balance: {usdtBalance} USDT</p>
+                  )}
                   <div className="w-[min(400px,100%)] relative p-0 border rounded-3xl grid grid-cols-[auto_1fr] overflow-hidden focus-within:border-primary transition-all">
                      <div className="size-16 center border-r">
                         <USDTIcon className="text-primary-500 size-8" />
@@ -176,12 +176,12 @@ const BuyingSection = () => {
                         className="p-4 flex-1 text-lg appearance-none bg-muted/5
                 placeholder:text-muted placeholder:text-xs outline-none transition-all
                 read-only:opacity-50"
-                        value={getNumberOfCoins(amount || "0")}
+                        value={getNumberOfCoins(amount || "0", PRICE)}
                      />
                   </div>
                </div>
                {/* You will receive */}
-               {amount && parseFloat(amount) >= PRICE && !buyingLoading && (
+               {amount && parseFloat(amount) >= PRICE && (
                   <div className="row py-3 px-6 rounded-3xl bg-primary-800/20 w-fit text-lg font-bold">
                      <span>1</span>
                      <SwiftAiIcon className="size-6 text-primary-500" />
@@ -192,7 +192,7 @@ const BuyingSection = () => {
                )}
             </div>
 
-            <div className={cn("center-col gap-4", step !== "success" && "mt-20")}>
+            <div className="center-col gap-4 mt-20">
                {/* error */}
                {buyingError && (
                   <div className="py-2 px-4 rounded-2xl bg-destructive/5 border border-destructive/20 text-sm text-destructive text-center first-letter:uppercase w-fit min-w-60">
@@ -200,60 +200,22 @@ const BuyingSection = () => {
                   </div>
                )}
 
-               {/* Buy Button */}
-               {step !== "success" && (
-                  <Button
-                     disabled={buyingLoading || !amount}
-                     type="submit"
-                     className="capitalize w-60 center bg-primary-700"
-                     size="lg"
-                     variant="primary"
-                  >
-                     {buyingLoading ? <Loader className="animate-spin" /> : <CreditCard />}
-                     {step !== null ? step : "Buy Now"}
-                  </Button>
-               )}
-
-               {/* Success State with Transaction Link */}
-               <TransitionScanLink />
+               {/* Pay button: always disabled, this is only a demo */}
+               <Button
+                  disabled
+                  type="submit"
+                  className="w-60 center bg-primary-700"
+                  size="lg"
+                  variant="primary"
+               >
+                  <CreditCard />
+                  Demo only
+               </Button>
+               <p className="text-xs text-muted text-center">
+                  This is a demo project. Payments are turned off, and no coins are sold.
+               </p>
             </div>
          </form>
-      </div>
-   );
-};
-
-const TransitionScanLink = () => {
-   const etherscanLink = useBuy((s) => s?.etherscanLink);
-   const step = useBuy((s) => s?.step);
-   const link = etherscanLink?.split("/").pop() || "";
-
-   if (step !== "success" || !etherscanLink) return null;
-
-   return (
-      <div className="w-fit mt-6 p-6 rounded-3xl bg-primary-500/5 border border-primary-500/20">
-         <div className="center gap-2 mb-2">
-            <CoinStackIcon className="size-5 text-primary-400" />
-            <h3 className="text-primary-400 font-semibold">Transaction Successful!</h3>
-         </div>
-
-         <p className="text-sm text-smoke-400 text-center mb-4">
-            Your Swift AI Coins have been purchased successfully.
-         </p>
-
-         <div className="grid grid-cols-[1fr_auto_auto] items-center gap-2 bg-smoke-800/50 p-3 rounded-3xl">
-            <code className="text-xs text-smoke-200 font-mono truncate">
-               {link.slice(0, 10) + "..." + link.slice(-4)}
-            </code>
-            <CopyButton textToCopy={link} />
-            <a
-               href={etherscanLink}
-               target="_blank"
-               rel="noopener noreferrer"
-               className="size-10 center rounded-[41%] bg-primary-600/20 hover:bg-primary-600/30 border border-primary-500/30 text-primary-400 transition-colors"
-            >
-               <ExternalLink className="size-4" />
-            </a>
-         </div>
       </div>
    );
 };

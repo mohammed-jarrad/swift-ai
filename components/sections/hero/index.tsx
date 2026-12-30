@@ -6,7 +6,7 @@ import SectionWrapper from "@/components/ui/section-wrapper";
 import { motion } from "motion/react";
 import Image from "next/image";
 
-export const Hero = () => {
+export const Hero = ({ price }: { price: number }) => {
    return (
       <SectionWrapper
          style={{
@@ -62,7 +62,7 @@ export const Hero = () => {
                   </div>
                </div>
 
-               <BuyCoinsButton containerClassName="max-md:mb-10 max-md:mt-10 md:mt-20 " />
+               <BuyCoinsButton price={price} containerClassName="max-md:mb-10 max-md:mt-10 md:mt-20 " />
             </div>
             {/* image */}
             <HeroImage />
